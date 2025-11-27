@@ -60,6 +60,7 @@ class DataSource(str, Enum):
 
     YFINANCE = "yfinance"
     AKSHARE = "akshare"
+    SAXO = "saxo"
     # TODO: Add other data sources later
     # TUSHARE = "tushare"
     # FINNHUB = "finnhub"
@@ -167,12 +168,12 @@ class Asset(BaseModel):
 
     @validator("ticker")
     def validate_ticker_format(cls, v):
-        """Validate ticker format: EXCHANGE:SYMBOL"""
-        if ":" not in v:
-            raise ValueError("Ticker must be in format 'EXCHANGE:SYMBOL'")
+        """Validate ticker format: EXCHANGE:SYMBOL or EXCHANGE:SYMBOL:ASSETTYPE:UIC"""
         parts = v.split(":")
-        if len(parts) != 2 or not all(part.strip() for part in parts):
-            raise ValueError("Invalid ticker format. Expected 'EXCHANGE:SYMBOL'")
+        if len(parts) not in (2, 4):
+            raise ValueError("Ticker must be in format EXCHANGE:SYMBOL or EXCHANGE:SYMBOL:ASSETTYPE:UIC")
+        if not all(part.strip() for part in parts):
+            raise ValueError("Invalid ticker format.")
         return v.upper()
 
     def get_exchange(self) -> str:
@@ -181,7 +182,20 @@ class Asset(BaseModel):
 
     def get_symbol(self) -> str:
         """Extract symbol from ticker."""
-        return self.ticker.split(":")[1]
+        parts = self.ticker.split(":")
+        if len(parts) == 2:
+            return parts[1]
+        elif len(parts) == 4:
+            return parts[1]
+        else:
+            raise ValueError("Invalid ticker format")
+
+    def get_uic(self) -> Optional[int]:
+        """Extract UIC from ticker if available."""
+        parts = self.ticker.split(":")
+        if len(parts) == 4:
+            return int(parts[3])
+        return None
 
     def get_localized_name(self, language: str = "en-US") -> str:
         """Get asset name in specified language."""

@@ -164,6 +164,9 @@ class ExchangeConfig(BaseModel):
     secret_key: Optional[str] = Field(
         default=None, description="Exchange secret key (required for live trading)"
     )
+    access_token: Optional[str] = Field(
+        default=None, description="Access token for OAuth 2.0 authentication"
+    )
     passphrase: Optional[str] = Field(
         default=None,
         description="API passphrase (required for some exchanges like OKX)",

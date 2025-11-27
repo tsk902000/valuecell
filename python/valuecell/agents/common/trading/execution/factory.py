@@ -10,6 +10,7 @@ if TYPE_CHECKING:
 from .ccxt_trading import CCXTExecutionGateway
 from .interfaces import BaseExecutionGateway
 from .paper_trading import PaperExecutionGateway
+from .saxo_trading import SaxoExecutionGateway
 
 
 async def create_execution_gateway(config: ExchangeConfig) -> BaseExecutionGateway:
@@ -39,7 +40,14 @@ async def create_execution_gateway(config: ExchangeConfig) -> BaseExecutionGatew
             )
 
         # Validate credentials based on exchange type
-        if config.exchange_id.lower() == "hyperliquid":
+        if config.exchange_id.lower() == "saxo":
+            if not config.access_token:
+                raise ValueError("Saxo Bank requires an access_token.")
+            return SaxoExecutionGateway(
+                access_token=config.access_token,
+                testnet=config.testnet,
+            )
+        elif config.exchange_id.lower() == "hyperliquid":
             # Hyperliquid requires wallet_address and private_key
             if not config.wallet_address or not config.private_key:
                 raise ValueError(
