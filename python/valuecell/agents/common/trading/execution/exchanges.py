@@ -83,6 +83,15 @@ SUPPORTED_EXCHANGES: Dict[str, ExchangeMetadata] = {
         testnet_supported=False,
         notes="MEXC main exchange with standard API key/secret authentication",
     ),
+    "saxo": ExchangeMetadata(
+        id="saxo",
+        name="Saxo Bank",
+        requires_api_key=False,
+        requires_secret=False,
+        special_auth=["access_token"],
+        testnet_supported=True,
+        notes="Uses OAuth 2.0 access token for authentication",
+    ),
 }
 
 

@@ -15,6 +15,7 @@ from valuecell.utils.model import get_model
 
 from .akshare_adapter import AKShareAdapter
 from .base import BaseDataAdapter
+from .saxo_adapter import SaxoAdapter
 from .types import (
     Asset,
     AssetPrice,
@@ -116,6 +117,14 @@ class AdapterManager:
             self.register_adapter(adapter)
         except Exception as e:
             logger.error(f"Failed to configure AKShare adapter: {e}")
+
+    def configure_saxo(self, **kwargs) -> None:
+        """Configure and register Saxo Bank adapter."""
+        try:
+            adapter = SaxoAdapter(**kwargs)
+            self.register_adapter(adapter)
+        except Exception as e:
+            logger.error(f"Failed to configure Saxo Bank adapter: {e}")
 
     def get_available_adapters(self) -> List[DataSource]:
         """Get list of available data adapters."""
